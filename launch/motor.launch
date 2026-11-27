@@ -1,0 +1,16 @@
+<launch>
+ <arg name="robot_description_file" default="$(find hero_chassis_controller)/urdf/motor_test.xacro"/>
+
+ <param name="robot_description" command="$(find xacro)/xacro $(arg robot_description_file)"/>
+
+ <rosparam file="$(find rm_hw)/config/actuator_coefficient.yaml" command="load" ns="rm_hw"/>
+ <rosparam file="$(find hero_chassis_controller)/config/single_motor_hw.yaml" command="load"/>
+  <node name="rm_hw" pkg="rm_hw" type="rm_hw" respawn="false" output="screen"/>
+
+  <rosparam file="$(find hero_chassis_controller)/config/single_motor_controller.yaml" command="load"/>
+
+  <node name="controller_spawner" pkg="controller_manager" type="spawner"
+        args="joint_state_controller hero_chassis_controller" output="screen"/>
+
+  <node pkg="teleop_twist_keyboard" type="teleop_twist_keyboard.py" name="teleop" output="screen"/>
+</launch>

@@ -4,7 +4,7 @@
 
 namespace hero_chassis_controller {
 
-    bool HeroChassisController::init(hardware_interface::VelocityJointInterface* hw, ros::NodeHandle& root_nh, ros::NodeHandle& controller_nh) {
+    bool HeroChassisController::init(hardware_interface::EffortJointInterface* hw, ros::NodeHandle& root_nh, ros::NodeHandle& controller_nh) {
         controller_nh_ = controller_nh;
         std::vector<std::string> joint_names;
         if (!controller_nh.getParam("joints", joint_names)) {

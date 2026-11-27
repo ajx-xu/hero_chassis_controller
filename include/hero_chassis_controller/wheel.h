@@ -32,11 +32,9 @@ namespace hero_chassis_controller {
 
         // 核心执行函数
         void update(const ros::Duration& period) {
-            double current_vel = joint_handle_.getVelocity(); // 获取 Gazebo 反馈的实际速度
-            // PID 计算补偿
-            double pid_out = pid_.computeCommand(target_velocity_ - current_vel, period);
-            // 下发给底层
-            joint_handle_.setCommand(current_vel + pid_out);
+            double current_vel = joint_handle_.getVelocity();
+            double effort_cmd = pid_.computeCommand(target_velocity_ - current_vel, period);
+            joint_handle_.setCommand(effort_cmd);  // 写的是 effort
         }
 
         void stop() {
@@ -51,7 +49,7 @@ namespace hero_chassis_controller {
         void setPID(double p, double i, double d) {
             // 强制重置 PID 参数（p, i, d, i_max, i_min）
             // 这里把 i_max 和 i_min 设为 1.0 和 -1.0，或者根据你需要调整
-            pid_.setGains(p, i, d, 1.0, -1.0); 
+            pid_.setGains(p, i, d, 1.0, -1.0);
         }
     private:
         hardware_interface::JointHandle joint_handle_;

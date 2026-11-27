@@ -1,0 +1,12 @@
+controllers:
+  joint_controller:
+    type: robot_state_controller/RobotStateController
+    publish_rate: 50
+
+  hero_chassis_controller:
+    type: hero_chassis_controller/HeroChassisController
+    joint: motor_joint
+    wheel_radius: 0.076
+    wheel_separation_x: 0.25
+    wheel_separation_y: 0.22
+    motor_joint: { p: 100.0, i: 0.0, d: 0.1, i_clamp: 1.0 }
