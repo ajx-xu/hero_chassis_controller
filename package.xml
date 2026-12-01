@@ -24,7 +24,6 @@
   <build_depend>roslint</build_depend>
   <export>
     <controller_interface plugin="${prefix}/hero_chassis_controller_plugin.xml"/>
-    <controller_interface plugin="${prefix}/plugin_description.xml"/>
   </export>
 
 </package>

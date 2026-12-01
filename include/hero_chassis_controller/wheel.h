@@ -35,6 +35,8 @@ namespace hero_chassis_controller {
             double current_vel = joint_handle_.getVelocity();
             double effort_cmd = pid_.computeCommand(target_velocity_ - current_vel, period);
             joint_handle_.setCommand(effort_cmd);  // 写的是 effort
+            ROS_INFO_STREAM_THROTTLE(0.5, "target=" << target_velocity_ << " current=" << current_vel << " effort=" << effort_cmd);
+
         }
 
         void stop() {

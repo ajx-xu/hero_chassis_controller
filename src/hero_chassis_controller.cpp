@@ -60,7 +60,10 @@ namespace hero_chassis_controller {
 
         // ========== 选做题 7：世界坐标速度转换 ==========
         // 这里每次循环都会判断 use_world_frame_ 的值
-        controller_nh_.param("use_world_frame", use_world_frame_, false);
+        static int counter = 0;
+        if (++counter % 100 == 0) {  // 每 100 个周期读一次，约 10Hz
+            controller_nh_.param("use_world_frame", use_world_frame_, false);
+        }
         if (use_world_frame_) {
             try {
                 tf::StampedTransform transform;
@@ -93,12 +96,13 @@ namespace hero_chassis_controller {
             wheels_[3].setTargetVelocity(target_vel_3);
         }
 
-        for (auto& wheel : wheels_) {
-            wheel.update(period);
-        }
+
 
         // =========== 选做题 6：正运动学里程计 ===========
-        if (wheels_.size() == 4) {
+        if (wheels_.size() == 1) {
+            // 单电机测试：把 linear.x 映射为轮子角速度
+            wheels_[0].setTargetVelocity(vx / wheel_radius_);
+        }else if (wheels_.size() == 4) {
             double actual_v0 = wheels_[0].getVelocity();
             double actual_v1 = wheels_[1].getVelocity();
             double actual_v2 = wheels_[2].getVelocity();
@@ -138,6 +142,9 @@ namespace hero_chassis_controller {
             transform.setOrigin(tf::Vector3(x_, y_, 0.0));
             transform.setRotation(q);
             tf_broadcaster_.sendTransform(tf::StampedTransform(transform, time, "odom", "base_link"));
+        }
+        for (auto& wheel : wheels_) {
+            wheel.update(period);
         }
     }
 
