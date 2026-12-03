@@ -159,6 +159,10 @@ namespace hero_chassis_controller {
             wheels_[0].setPID(config.lf_p, config.lf_i, config.lf_d);
             wheels_[1].setPID(config.rf_p, config.rf_i, config.rf_d);
             ROS_INFO("PID Params Updated via rqt_reconfigure!");
+        }else if (wheels_.size() == 1)
+        {
+            wheels_[0].setPID(config.lf_p, config.lf_i, config.lf_d);
+            ROS_INFO("PID Params Updated via rqt_reconfigure!");
         }
     }
 } // namespace hero_chassis_controller
