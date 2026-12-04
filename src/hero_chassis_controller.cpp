@@ -102,6 +102,39 @@ namespace hero_chassis_controller {
         if (wheels_.size() == 1) {
             // 单电机测试：把 linear.x 映射为轮子角速度
             wheels_[0].setTargetVelocity(vx / wheel_radius_);
+            double actual_v = wheels_[0].getVelocity(); // 获取实际转速
+            double dt = period.toSec();
+
+            x_ += actual_v * wheel_radius_ * dt; // 轮速 * 半径 = 线速度，再积分得位移
+            // y_ 和 yaw_ 保持为 0
+
+            // 3. 发布 Odom 消息
+            nav_msgs::Odometry odom;
+            odom.header.stamp = time;
+            odom.header.frame_id = "odom";
+            odom.child_frame_id = "base_link";
+
+            odom.pose.pose.position.x = x_;
+            odom.pose.pose.position.y = y_;
+            odom.pose.pose.position.z = 0.0;
+            tf::Quaternion q;
+            q.setRPY(0, 0, yaw_);
+            odom.pose.pose.orientation.x = q.x();
+            odom.pose.pose.orientation.y = q.y();
+            odom.pose.pose.orientation.z = q.z();
+            odom.pose.pose.orientation.w = q.w();
+
+            odom.twist.twist.linear.x = actual_v * wheel_radius_;
+            odom.twist.twist.linear.y = 0.0;
+            odom.twist.twist.angular.z = 0.0;
+
+            odom_pub_.publish(odom);
+
+            // 4. 发布 TF 树
+            tf::Transform transform;
+            transform.setOrigin(tf::Vector3(x_, y_, 0.0));
+            transform.setRotation(q);
+            tf_broadcaster_.sendTransform(tf::StampedTransform(transform, time, "odom", "base_link"));
         }else if (wheels_.size() == 4) {
             double actual_v0 = wheels_[0].getVelocity();
             double actual_v1 = wheels_[1].getVelocity();
@@ -155,7 +188,6 @@ namespace hero_chassis_controller {
     }
     void HeroChassisController::dynamicParamCallback(hero_chassis_controller::PIDConfig &config, uint32_t level) {
         if (wheels_.size() == 4) {
-            // 这里需要你在 wheel.h 里加一个更新参数的接口
             wheels_[0].setPID(config.lf_p, config.lf_i, config.lf_d);
             wheels_[1].setPID(config.rf_p, config.rf_i, config.rf_d);
             ROS_INFO("PID Params Updated via rqt_reconfigure!");
